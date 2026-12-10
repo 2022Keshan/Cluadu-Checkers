@@ -14,12 +14,15 @@
     "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
+    "react-native-svg": "15.16.0",
     "react-native-web": "^0.21.4"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "~19.3.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   },
@@ -31,7 +34,11 @@
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
-    "export:web": "expo export --platform web"
+    "export:web": "expo export --platform web",
+    "lint": "expo lint",
+    "e2e:gen": "vitest run --config e2e/vitest.gen.config.mts",
+    "e2e:serve": "npx -y serve -s dist -l 5470",
+    "e2e": "node e2e/play.mjs"
   },
   "private": true
 }

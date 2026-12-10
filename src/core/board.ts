@@ -12,12 +12,10 @@ export const rowOf = (sq: Square): number => Math.floor(sq / SIZE) + 1;
 /** Square index from column and row (both 1..12). */
 export const squareAt = (col: number, row: number): Square => (row - 1) * SIZE + (col - 1);
 
-export const onBoard = (col: number, row: number): boolean =>
-  col >= 1 && col <= SIZE && row >= 1 && row <= SIZE;
+export const onBoard = (col: number, row: number): boolean => col >= 1 && col <= SIZE && row >= 1 && row <= SIZE;
 
 /** Official parity rule: with a = 1 .. l = 12, a square is playable when column + row is odd. */
-export const isPlayableCR = (col: number, row: number): boolean =>
-  onBoard(col, row) && (col + row) % 2 === 1;
+export const isPlayableCR = (col: number, row: number): boolean => onBoard(col, row) && (col + row) % 2 === 1;
 
 export const isPlayable = (sq: Square): boolean =>
   Number.isInteger(sq) && sq >= 0 && sq < CELLS && isPlayableCR(colOf(sq), rowOf(sq));
@@ -40,9 +38,7 @@ export function parseSquare(name: string): Square {
 }
 
 /** All 72 playable squares, bottom row first, left to right. */
-export const PLAYABLE_SQUARES: readonly Square[] = Array.from({ length: CELLS }, (_, i) => i).filter(
-  isPlayable,
-);
+export const PLAYABLE_SQUARES: readonly Square[] = Array.from({ length: CELLS }, (_, i) => i).filter(isPlayable);
 
 /** Diagonal directions as [dCol, dRow]. Index 0,1 are "up" (towards row 12). */
 export const DIRECTIONS: readonly (readonly [number, number])[] = [

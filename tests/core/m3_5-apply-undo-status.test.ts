@@ -72,7 +72,11 @@ describe('win detection', () => {
   });
 
   it('no pieces for the side not to move (custom position) is also elimination', () => {
-    expect(statusOf(pos({ ivory: ['b1'], ebony: [] }))).toEqual({ kind: 'win', winner: 'ivory', reason: 'elimination' });
+    expect(statusOf(pos({ ivory: ['b1'], ebony: [] }))).toEqual({
+      kind: 'win',
+      winner: 'ivory',
+      reason: 'elimination',
+    });
   });
 });
 

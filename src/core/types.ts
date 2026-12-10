@@ -82,12 +82,7 @@ export interface Rules {
 export class EngineError extends Error {
   constructor(
     readonly code:
-      | 'ILLEGAL_MOVE'
-      | 'GAME_OVER'
-      | 'NOTHING_TO_UNDO'
-      | 'BAD_SQUARE'
-      | 'BAD_POSITION'
-      | 'UNSUPPORTED_RULES',
+      'ILLEGAL_MOVE' | 'GAME_OVER' | 'NOTHING_TO_UNDO' | 'BAD_SQUARE' | 'BAD_POSITION' | 'UNSUPPORTED_RULES',
     message: string,
   ) {
     super(message);

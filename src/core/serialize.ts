@@ -35,11 +35,9 @@ export interface SaveData {
 }
 
 export type DeserializeResult =
-  | { readonly ok: true; readonly state: GameState }
-  | { readonly ok: false; readonly error: string };
+  { readonly ok: true; readonly state: GameState } | { readonly ok: false; readonly error: string };
 
-const codeOf = (p: Piece): PieceCode =>
-  p.color === 'ivory' ? (p.king ? 'I' : 'i') : p.king ? 'E' : 'e';
+const codeOf = (p: Piece): PieceCode => (p.color === 'ivory' ? (p.king ? 'I' : 'i') : p.king ? 'E' : 'e');
 
 /** 72-character board string, handy for comparisons and tests. */
 export function positionString(board: Board): string {

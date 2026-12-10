@@ -159,7 +159,11 @@ describe('random-playout fuzz from king-rich positions', () => {
       const pick = squares.slice(0, 2 * n).map(squareName);
       const side = (list: string[], color: 'ivory' | 'ebony') =>
         list.map((q, i) => ((i > 0 && R() < 0.5) || rowOf(sq(q)) === farRowOf(color) ? `K${q}` : q));
-      let s = pos({ ivory: side(pick.slice(0, n), 'ivory'), ebony: side(pick.slice(n), 'ebony'), quietPlies: Math.floor(R() * 50) });
+      let s = pos({
+        ivory: side(pick.slice(0, n), 'ivory'),
+        ebony: side(pick.slice(n), 'ebony'),
+        quietPlies: Math.floor(R() * 50),
+      });
       const start = s;
       for (let ply = 0; ply < 300; ply++) {
         const st = statusOf(s);
@@ -179,7 +183,8 @@ describe('random-playout fuzz from king-rich positions', () => {
     }
     // eslint-disable-next-line no-console
     console.log('endgame fuzz outcomes', outcomes);
-    for (const k of ['win:elimination', 'win:blockade', 'draw:kings-only', 'draw:fifty-ply']) expect(outcomes[k]).toBeGreaterThan(0);
+    for (const k of ['win:elimination', 'win:blockade', 'draw:kings-only', 'draw:fifty-ply'])
+      expect(outcomes[k]).toBeGreaterThan(0);
   });
 });
 
@@ -223,7 +228,10 @@ describe('performance', () => {
       }
       const pick = squares.slice(0, 28).map(squareName);
       const ebonyMen = pick.slice(12).filter((q) => rowOf(sq(q)) !== 1);
-      const s = pos({ ivory: pick.slice(0, 8).map((q) => `K${q}`), ebony: [...pick.slice(8, 12).map((q) => `K${q}`), ...ebonyMen] });
+      const s = pos({
+        ivory: pick.slice(0, 8).map((q) => `K${q}`),
+        ebony: [...pick.slice(8, 12).map((q) => `K${q}`), ...ebonyMen],
+      });
       const moves = legalMoves(s);
       const ms = timeIt(() => legalMoves(s), 5);
       if (ms > worstMs) worstMs = ms;

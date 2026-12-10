@@ -16,8 +16,7 @@ export function initialPosition(): Position {
   for (const sq of PLAYABLE_SQUARES) {
     const row = rowOf(sq);
     if (row <= ROWS_PER_SIDE) cells[sq] = Object.freeze({ id: ivoryId++, color: 'ivory', king: false });
-    else if (row > 12 - ROWS_PER_SIDE)
-      cells[sq] = Object.freeze({ id: ebonyId++, color: 'ebony', king: false });
+    else if (row > 12 - ROWS_PER_SIDE) cells[sq] = Object.freeze({ id: ebonyId++, color: 'ebony', king: false });
   }
   return Object.freeze({ board: freezeBoard(cells), turn: 'ivory', quietPlies: 0 });
 }

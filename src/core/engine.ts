@@ -2,7 +2,15 @@ import { farRowOf, opponentOf, rowOf } from './board';
 import { captureAvailable, generateMoves, hasAnyMove, moveKey, sameMove } from './moves';
 import { OFFICIAL_RULES } from './rules';
 import { countPieces } from './state';
-import { EngineError, type GameState, type GameStatus, type HistoryEntry, type Move, type Piece, type Square } from './types';
+import {
+  EngineError,
+  type GameState,
+  type GameStatus,
+  type HistoryEntry,
+  type Move,
+  type Piece,
+  type Square,
+} from './types';
 
 /**
  * Game status, in the official precedence order (GDD 3.6, 3.7):

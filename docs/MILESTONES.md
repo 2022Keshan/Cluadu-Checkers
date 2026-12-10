@@ -135,3 +135,75 @@ throw; `src/core` imports nothing outside itself (no React / Expo).
    Ivory is always at the bottom and always moves first.
 10. **Undo during a partially entered chain** (UI only) cancels the unfinished chain; engine
     state never contains a mid-chain position.
+
+---
+
+## M4 Gameplay interface and board rendering
+**Scope.** `src/ui/Board.tsx`, `src/ui/PieceGraphic.tsx`, `src/ui/theme.ts`. 12 × 12 board drawn
+with react-native-svg (dark wood playable squares with grain, light non-playable squares, dark
+frame with brass inner border, a–l / 1–12 labels), pieces as turned ivory / ebony discs (men one
+layer; kings two stacked layers with a crown), overlays for selection, legal-move dots (capture
+landings in red), chain path, captured-piece markers, last move and "must capture" rings.
+Pieces glide between squares (Animated); captured pieces fade at the end of the chain; a crown
+pops in on promotion. Three board themes, two piece themes.
+
+**Acceptance criteria.** All 72 playable squares tappable (testIDs `square-<name>`); men and
+kings distinct at all sizes; Ivory at the bottom; animations never accept a second move.
+
+**Tests.** Visual checks in the M7 browser run (screenshots 03-09). Fixed during M7: SVG
+gradient ids were document-global on web, so a board on a hidden screen swallowed the
+references and the game board rendered without squares; ids are now unique per instance.
+
+## M5 Connect UI to engine
+**Scope.** `src/game/GameProvider.tsx` (current game, players, AsyncStorage persistence through
+`serialize` / `deserialize`, corrupted saves discarded), `src/game/useGameController.ts` (tap
+piece -> legal destinations from the engine; tap landing -> next chain step from `chainOptions`;
+complete path -> `applyMove`; input locked while a hop / fade animation runs; undo cancels an
+unfinished chain first, then undoes whole turns; restart), `src/app/game.tsx` (player cards with
+pieces remaining and active-turn highlight, status line "Ivory's turn" / "Capture required" /
+"Continue capturing", toast "King promoted", Undo / Restart (with confirmation) / Rules / Menu,
+result dialog with Play Again / Undo Last Move / View Board / Main Menu).
+
+**Acceptance criteria.** UI never computes legality; opponent pieces cannot be selected;
+tapping a non-capturing piece when a capture is compulsory says "Capture required"; mid-chain the
+same piece stays selected with its next landings; no moves after game over.
+
+**Tests.** Covered end to end by the M7 browser run (15 checks).
+
+## M6 Menus, rules screen, settings
+**Scope.** Main menu (Sri Lanka Checkers, Play Game prominent, Continue Game when a saved game
+exists, Rules of the Game, Settings, About); New Game (local two-player, player names, swap
+seats = who sits on Ivory, rule summary, Begin); Rules screen with 10 sections and 11 diagrams
+from `src/game/rulesDiagrams.ts`, each a real engine position with destinations / chains /
+promotion results computed by the engine and captions carrying engine-derived numbers;
+Settings (board theme, piece theme, coordinates, legal-move dots, last-move highlight, reduce
+motion; persisted; never rules); About.
+
+**Tests.** `tests/app/rulesDiagrams.test.ts`: 2 tests (diagrams build from legal positions;
+captions match engine results, e.g. 21 king squares, 5 landing squares, "still a man").
+
+## M7 Local gameplay testing and refinement
+**Scope.** Web export + Playwright (`e2e/play.mjs`) at phone size 412 × 915 (2× pixels):
+plays an 83-ply engine-generated game (seed 1894, `e2e/scripted-game.json`) entirely by tapping
+squares, including capture chains, a promotion and a blockade win; then undo from the result,
+restart with confirmation, compulsory-capture messages, rules, settings, about, a kings-only
+draw from an injected save, and a corrupted save.
+
+**Results.** 15/15 browser checks passed, no page errors:
+menu items; Ivory to move with 30 each; opponent piece rejected; "Continue capturing" mid-chain;
+"King promoted"; game ends "Ivory wins" (blockade); undo after game over; replay wins again;
+restart resets; "Capture required" status and notice; kings-only "Draw"; corrupted save ignored.
+`npx tsc --noEmit` clean; `npx expo lint` clean (after fixing React-compiler lint findings:
+Animated values via `useState`, rules figures as a render function, result-dialog state without
+an effect); `npx expo-doctor` 20/20 checks passed; unit tests 121/121.
+
+Layout fixes: board on a hidden stack screen breaking SVG gradients (above); gameplay column
+re-centred so cards, status and board sit together on tall phones.
+
+Screenshots (`docs/screenshots/`): 01-menu, 02-new-game, 03-gameplay-start,
+04-selected-legal-moves, 05-capture-chain, 06-king-promoted, 07-king-on-board, 08-result-win,
+09-final-board, 10-restart-confirm, 11-capture-required, 12-rules-top, 13-rules-chains,
+14-rules-kings, 15-settings, 16-about, 17-result-draw.
+
+**Not yet done (M8 / device):** test on a physical Android phone through Expo Go; sound; app icon
+and splash artwork (Expo template images are still in `assets/`).

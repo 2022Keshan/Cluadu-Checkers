@@ -36,8 +36,7 @@ describe('coordinates', () => {
   });
 
   it('playable exactly when column + row is odd (a = 1 .. l = 12)', () => {
-    for (let c = 1; c <= 12; c++)
-      for (let r = 1; r <= 12; r++) expect(isPlayableCR(c, r)).toBe((c + r) % 2 === 1);
+    for (let c = 1; c <= 12; c++) for (let r = 1; r <= 12; r++) expect(isPlayableCR(c, r)).toBe((c + r) % 2 === 1);
     expect(isPlayableCR(0, 1)).toBe(false);
     expect(isPlayableCR(13, 2)).toBe(false);
   });
@@ -95,8 +94,8 @@ describe('initial state', () => {
     expect(new Set(ids).size).toBe(60);
     s.board.forEach((p) => {
       if (!p) return;
-      if (p.color === 'ivory') expect(p.id).toBeGreaterThanOrEqual(1), expect(p.id).toBeLessThanOrEqual(30);
-      else expect(p.id).toBeGreaterThanOrEqual(31), expect(p.id).toBeLessThanOrEqual(60);
+      if (p.color === 'ivory') (expect(p.id).toBeGreaterThanOrEqual(1), expect(p.id).toBeLessThanOrEqual(30));
+      else (expect(p.id).toBeGreaterThanOrEqual(31), expect(p.id).toBeLessThanOrEqual(60));
     });
   });
 

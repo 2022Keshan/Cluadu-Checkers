@@ -135,14 +135,41 @@ describe('serialize / deserialize', () => {
     ['bad piece square type', { ...good(), start: { ...good().start, pieces: [[1, 5, 'i']] } }],
     ['bad piece square', { ...good(), start: { ...good().start, pieces: [[1, 'z9', 'i']] } }],
     ['unplayable square', { ...good(), start: { ...good().start, pieces: [[1, 'a1', 'i']] } }],
-    ['two pieces one square', { ...good(), start: { ...good().start, pieces: [[1, 'b1', 'i'], [2, 'b1', 'e']] } }],
+    [
+      'two pieces one square',
+      {
+        ...good(),
+        start: {
+          ...good().start,
+          pieces: [
+            [1, 'b1', 'i'],
+            [2, 'b1', 'e'],
+          ],
+        },
+      },
+    ],
     ['bad piece code', { ...good(), start: { ...good().start, pieces: [[1, 'b1', 'x']] } }],
-    ['duplicate ids', { ...good(), start: { ...good().start, pieces: [[1, 'b1', 'i'], [1, 'd1', 'i']] } }],
+    [
+      'duplicate ids',
+      {
+        ...good(),
+        start: {
+          ...good().start,
+          pieces: [
+            [1, 'b1', 'i'],
+            [1, 'd1', 'i'],
+          ],
+        },
+      },
+    ],
     [
       'too many pieces',
       {
         ...good(),
-        start: { ...good().start, pieces: core.PLAYABLE_SQUARES.slice(0, 31).map((q, i) => [i + 1, core.squareName(q), 'i']) },
+        start: {
+          ...good().start,
+          pieces: core.PLAYABLE_SQUARES.slice(0, 31).map((q, i) => [i + 1, core.squareName(q), 'i']),
+        },
       },
     ],
     ['moves not array', { ...good(), moves: 'b5-c6' }],
@@ -174,7 +201,8 @@ describe('serialize / deserialize', () => {
     for (let i = 0; i < 2000; i++) {
       const chars = text.split('');
       const n = 1 + Math.floor(R() * 4);
-      for (let j = 0; j < n; j++) chars[Math.floor(R() * chars.length)] = String.fromCharCode(32 + Math.floor(R() * 95));
+      for (let j = 0; j < n; j++)
+        chars[Math.floor(R() * chars.length)] = String.fromCharCode(32 + Math.floor(R() * 95));
       const r = deserialize(chars.join(''));
       expect(typeof r.ok).toBe('boolean');
       if (r.ok) expect(core.isLegalMove).toBeDefined();
