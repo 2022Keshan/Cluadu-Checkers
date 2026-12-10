@@ -42,7 +42,8 @@ function PlayerCard({
           {colorName(color)} · {name}
         </Text>
         <Text style={styles.cardCount} testID={`count-${color}`}>
-          {men + kings} pieces · {men} men · {kings} {kings === 1 ? 'king' : 'kings'}
+          {men + kings} {men + kings === 1 ? 'piece' : 'pieces'} · {men} {men === 1 ? 'man' : 'men'} · {kings}{' '}
+          {kings === 1 ? 'king' : 'kings'}
         </Text>
       </View>
       {active && <View style={styles.turnDot} />}
