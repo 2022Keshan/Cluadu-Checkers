@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { colOf, countPieces, type Color, type GameState, type GameStatus, type Square } from '../core';
+import { colOf, countPieces, type Color, type GameState, type GameStatus, type Move, type Square } from '../core';
 import { engine } from './GameProvider';
 
 /*
@@ -17,6 +17,22 @@ export interface ControllerOptions {
   game: GameState;
   setGame: (s: GameState) => void;
   reduceMotion: boolean;
+  /** Colours played on this phone. Both for two players on one device. */
+  seats?: readonly Color[];
+  /** A legal move to play on screen for the other side (bot or online opponent). */
+  autoMove?: Move | null;
+}
+
+export const BOTH_SEATS: readonly Color[] = ['ivory', 'ebony'];
+
+/** The state Undo goes back to: one turn, or back to this phone's own last turn. Null if there is none. */
+export function undoTarget(game: GameState, seats: readonly Color[]): GameState | null {
+  let s = game;
+  while (s.history.length > 0) {
+    s = engine.undo(s);
+    if (seats.includes(s.turn)) return s;
+  }
+  return null;
 }
 
 const FADE_MS = 180;
@@ -44,7 +60,13 @@ export function describeReason(status: GameStatus): string {
   return '';
 }
 
-export function useGameController({ game, setGame, reduceMotion }: ControllerOptions) {
+export function useGameController({
+  game,
+  setGame,
+  reduceMotion,
+  seats = BOTH_SEATS,
+  autoMove = null,
+}: ControllerOptions) {
   const [partial, setPartial] = useState<Square[]>([]);
   const [busy, setBusy] = useState(false);
   const [fading, setFading] = useState(false);
@@ -77,7 +99,8 @@ export function useGameController({ game, setGame, reduceMotion }: ControllerOpt
   const opts = useMemo(() => engine.chainOptions(game, partial), [game, partial]);
   const preview = useMemo(() => engine.previewChain(game, partial), [game, partial]);
   const midChain = partial.length > 1;
-  const captureRequired = status.kind === 'ongoing' && status.captureRequired;
+  const myTurn = status.kind === 'ongoing' && seats.includes(status.turn);
+  const captureRequired = myTurn && status.kind === 'ongoing' && status.captureRequired;
 
   /** Pieces that must capture (shown when a capture is compulsory and nothing is selected). */
   const hints = useMemo(() => {
@@ -113,9 +136,34 @@ export function useGameController({ game, setGame, reduceMotion }: ControllerOpt
     [game, setGame, flash, reduceMotion],
   );
 
+  // Plays the other side's move one landing at a time, exactly like a person would.
+  useEffect(() => {
+    if (!autoMove) return;
+    const { path } = autoMove;
+    const ids: ReturnType<typeof setTimeout>[] = [];
+    let t = reduceMotion ? 0 : 120;
+    for (let i = 1; i < path.length; i++) {
+      const d = hopDuration(path[i - 1], path[i]);
+      ids.push(
+        setTimeout(() => {
+          setHopMs(d);
+          setPartial(path.slice(0, i + 1));
+        }, t),
+      );
+      t += d + (i < path.length - 1 && !reduceMotion ? 90 : 0);
+    }
+    ids.push(setTimeout(() => commit([...path]), t));
+    return () => ids.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoMove, commit, reduceMotion]);
+
   const onSquarePress = useCallback(
     (sq: Square) => {
-      if (busy || over) return;
+      if (busy || over || autoMove) return;
+      if (!myTurn) {
+        flash('Wait for your turn', 'info');
+        return;
+      }
       const piece = game.board[sq];
 
       // Extend the current path?
@@ -166,11 +214,11 @@ export function useGameController({ game, setGame, reduceMotion }: ControllerOpt
       setPartial([]);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [busy, over, game, partial, opts, midChain, captureRequired, commit, flash, reduceMotion],
+    [busy, over, autoMove, myTurn, game, partial, opts, midChain, captureRequired, commit, flash, reduceMotion],
   );
 
   const undo = useCallback(() => {
-    if (busy) return;
+    if (busy || autoMove) return;
     if (partial.length > 1) {
       // Cancel an unfinished chain: the piece goes back to its origin; engine state is untouched.
       setHopMs(reduceMotion ? 0 : 200);
@@ -178,13 +226,14 @@ export function useGameController({ game, setGame, reduceMotion }: ControllerOpt
       return;
     }
     if (partial.length === 1) setPartial([]);
-    if (game.history.length === 0) {
+    const target = undoTarget(game, seats);
+    if (!target) {
       flash('Nothing to undo', 'info');
       return;
     }
     setHopMs(0);
-    setGame(engine.undo(game));
-  }, [busy, partial, game, setGame, flash, reduceMotion]);
+    setGame(target);
+  }, [busy, autoMove, partial, game, seats, setGame, flash, reduceMotion]);
 
   const restart = useCallback(() => {
     timers.current.forEach(clearTimeout);
@@ -205,11 +254,12 @@ export function useGameController({ game, setGame, reduceMotion }: ControllerOpt
     over,
     counts,
     notice,
-    busy,
-    midChain,
+    busy: busy || autoMove !== null,
+    myTurn,
+    midChain: midChain && !autoMove,
     captureRequired,
     selected: partial.length > 0 ? partial[partial.length - 1] : null,
-    targets: busy ? [] : opts.next,
+    targets: busy || autoMove ? [] : opts.next,
     targetsAreCaptures: opts.moves.some((m) => m.captures.length > 0),
     captured: preview.captured.length > 0 ? preview.captured : fading && opts.complete ? opts.complete.captures : [],
     fading,
@@ -218,7 +268,7 @@ export function useGameController({ game, setGame, reduceMotion }: ControllerOpt
     hints,
     lastMove: partial.length > 0 ? [] : lastMove,
     hopMs,
-    canUndo: partial.length > 0 || game.history.length > 0,
+    canUndo: partial.length > 0 || undoTarget(game, seats) !== null,
     onSquarePress,
     undo,
     restart,

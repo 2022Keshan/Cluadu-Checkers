@@ -15,7 +15,7 @@ const MENU_BOARD = setupPosition({
 
 export default function MainMenu() {
   const router = useRouter();
-  const { game, ready } = useGame();
+  const { game, mode, ready } = useGame();
   const { settings } = useSettings();
   const { width, height } = useWindowDimensions();
   const boardSize = Math.min(width - 96, height * 0.3, 300);
@@ -38,17 +38,44 @@ export default function MainMenu() {
         />
       </View>
       <View style={styles.menu}>
-        <Button label="Play Game" variant="primary" testID="menu-play" onPress={() => router.push('/new-game')} />
-        {hasSaved && <Button label="Continue Game" testID="menu-continue" onPress={() => router.push('/game')} />}
-        <Button label="Rules of the Game" testID="menu-rules" onPress={() => router.push('/rules')} />
+        {hasSaved && (
+          <Button
+            label={mode.kind === 'bot' ? 'Continue vs Bot' : 'Continue Game'}
+            testID="menu-continue"
+            onPress={() => router.push('/game')}
+          />
+        )}
+        <Button label="Play the Bot" variant="primary" testID="menu-bot" onPress={() => router.push('/bot')} />
         <View style={styles.row}>
           <Button
+            label="2 Players"
+            testID="menu-play"
+            style={styles.half}
+            onPress={() => router.push('/new-game')}
+          />
+          <Button
+            label="Play Online"
+            testID="menu-online"
+            style={styles.half}
+            onPress={() => router.push('/online')}
+          />
+        </View>
+        <View style={styles.row}>
+          <Button
+            label="Rules"
+            compact
+            testID="menu-rules"
+            style={styles.half}
+            onPress={() => router.push('/rules')}
+          />
+          <Button
             label="Settings"
+            compact
             testID="menu-settings"
             style={styles.half}
             onPress={() => router.push('/settings')}
           />
-          <Button label="About" testID="menu-about" style={styles.half} onPress={() => router.push('/about')} />
+          <Button label="About" compact testID="menu-about" style={styles.half} onPress={() => router.push('/about')} />
         </View>
       </View>
     </Screen>

@@ -1,0 +1,13 @@
+{
+  "name": "sri-lanka-checkers-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "../node_modules/.bin/rolldown src/index.ts --platform node --format esm --external ws --file dist/server.mjs",
+    "start": "node dist/server.mjs"
+  },
+  "dependencies": { "ws": "^8.23.2" },
+  "devDependencies": { "@types/ws": "^8.18.1" }
+}

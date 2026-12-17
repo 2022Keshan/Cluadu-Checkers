@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { createEngine, type GameState } from '../core';
+import { BOT_LEVELS, type BotLevel } from '../ai/bot';
+import { createEngine, type Color, type GameState } from '../core';
 
 /** One engine instance for the whole app, bound to the official rules. */
 export const engine = createEngine();
@@ -14,13 +15,26 @@ export interface Players {
 
 export const DEFAULT_PLAYERS: Players = { ivory: 'Player 1', ebony: 'Player 2' };
 
+/** Who plays on this phone: two people, or one person against the computer. */
+export type Mode = { kind: 'local' } | { kind: 'bot'; level: BotLevel; human: Color };
+const LOCAL: Mode = { kind: 'local' };
+
+function readMode(raw: unknown): Mode {
+  const m = raw as Partial<Extract<Mode, { kind: 'bot' }>> | undefined;
+  if (m?.kind === 'bot' && BOT_LEVELS.includes(m.level!) && (m.human === 'ivory' || m.human === 'ebony')) {
+    return { kind: 'bot', level: m.level!, human: m.human };
+  }
+  return LOCAL;
+}
+
 interface GameCtx {
   /** Current game, or null before one is started / restored. */
   game: GameState | null;
   players: Players;
+  mode: Mode;
   /** True once the saved game (if any) has been checked. */
   ready: boolean;
-  newGame: (players?: Players) => void;
+  newGame: (players?: Players, mode?: Mode) => void;
   setGame: (next: GameState) => void;
   clearGame: () => void;
 }
@@ -34,6 +48,7 @@ const Ctx = createContext<GameCtx | null>(null);
 export function GameProvider({ children }: { children: React.ReactNode }) {
   const [game, setGameState] = useState<GameState | null>(null);
   const [players, setPlayers] = useState<Players>(DEFAULT_PLAYERS);
+  const [mode, setMode] = useState<Mode>(LOCAL);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -41,10 +56,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.getItem(SAVE_KEY)
       .then((text) => {
         if (!alive || !text) return;
-        const saved = JSON.parse(text) as { game?: unknown; players?: Players };
+        const saved = JSON.parse(text) as { game?: unknown; players?: Players; mode?: unknown };
         const result = engine.deserialize(saved.game);
         if (result.ok) {
           setGameState(result.state);
+          setMode(readMode(saved.mode));
           if (saved.players && typeof saved.players.ivory === 'string' && typeof saved.players.ebony === 'string') {
             setPlayers(saved.players);
           }
@@ -62,22 +78,25 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!ready) return;
     if (game) {
-      AsyncStorage.setItem(SAVE_KEY, JSON.stringify({ game: engine.serialize(game), players })).catch(() => {});
+      AsyncStorage.setItem(SAVE_KEY, JSON.stringify({ game: engine.serialize(game), players, mode })).catch(() => {});
     } else {
       AsyncStorage.removeItem(SAVE_KEY).catch(() => {});
     }
-  }, [game, players, ready]);
+  }, [game, players, mode, ready]);
 
-  const newGame = useCallback((p?: Players) => {
-    if (p) setPlayers(p);
+  const newGame = useCallback((p?: Players, m?: Mode) => {
+    if (p) {
+      setPlayers(p);
+      setMode(m ?? LOCAL);
+    }
     setGameState(engine.createInitialState());
   }, []);
   const setGame = useCallback((next: GameState) => setGameState(next), []);
   const clearGame = useCallback(() => setGameState(null), []);
 
   const value = useMemo(
-    () => ({ game, players, ready, newGame, setGame, clearGame }),
-    [game, players, ready, newGame, setGame, clearGame],
+    () => ({ game, players, mode, ready, newGame, setGame, clearGame }),
+    [game, players, mode, ready, newGame, setGame, clearGame],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

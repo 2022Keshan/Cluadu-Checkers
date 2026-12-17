@@ -53,8 +53,8 @@ export default function NewGame() {
 
   return (
     <Screen scroll>
-      <Header title="New Game" onBack={() => router.back()} />
-      <Text style={styles.mode}>Local two-player · same device</Text>
+      <Header title="2 Players" onBack={() => router.back()} />
+      <Text style={styles.mode}>Two players · same phone</Text>
       <Ornament />
       {seat('ebony', ebony, setEbony, 'top, moves second')}
       {seat('ivory', ivory, setIvory, 'bottom, moves first')}

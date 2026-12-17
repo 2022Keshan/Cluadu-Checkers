@@ -185,3 +185,54 @@ export const styles = StyleSheet.create({
   dialogMsg: { color: colors.textDim, fontSize: 16, textAlign: 'center', marginBottom: 18, lineHeight: 22 },
   dialogButtons: { gap: 10 },
 });
+
+/** A row of choices where exactly one is picked. */
+export function Choice<T extends string>({
+  options,
+  value,
+  onChange,
+  testIDPrefix,
+}: {
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  testIDPrefix: string;
+}) {
+  return (
+    <View style={choice.row} accessibilityRole="radiogroup">
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            testID={`${testIDPrefix}-${o.value}`}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            accessibilityLabel={o.label}
+            onPress={() => onChange(o.value)}
+            style={[choice.item, on && choice.on]}
+          >
+            <Text style={[choice.text, on && choice.textOn]}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const choice = StyleSheet.create({
+  row: { flexDirection: 'row', gap: 10, marginBottom: 20 },
+  item: {
+    flex: 1,
+    minHeight: 52,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: colors.panelBorder,
+    backgroundColor: colors.panel,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  on: { borderColor: colors.brass, backgroundColor: '#3a2516' },
+  text: { color: colors.textDim, fontFamily: fonts.serif, fontSize: 17 },
+  textOn: { color: colors.text },
+});

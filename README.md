@@ -1,6 +1,6 @@
 # Sri Lanka Checkers
 
-A local two-player Android board game (Expo / React Native / TypeScript) for a modern family
+An Android board game with three modes (bot, 2 players on one phone, online) (Expo / React Native / TypeScript) for a modern family
 variant of Sri Lankan Dām: 12 × 12 board, 30 men each, compulsory capture (longest not required),
 capture chains with men capturing backward, flying kings, promotion only when the turn ends on the
 far row, wins by elimination or blockade, fifty-ply and kings-only draws, unlimited undo.
@@ -38,6 +38,25 @@ To try it in a desktop browser instead: `npx expo start --web`.
 | `npm run e2e:serve` then `npm run e2e` | Serves `dist/` on :5470 and plays the scripted game in Chromium with Playwright, saving phone-size screenshots to `docs/screenshots/` |
 
 `e2e/play.mjs` loads Playwright from `PLAYWRIGHT_PATH` (default `/Users/animus/reels/node_modules/playwright`).
+
+## Game modes
+
+- **Play the Bot** (`src/ai/bot.ts`): Easy, Medium, Hard. Alpha-beta search over the engine's own legal moves, time-limited.
+- **2 Players**: same phone, as in version 1.
+- **Play Online**: one player gets a 5-letter code, the other types it in. `server/` is a small Node WebSocket
+  server that owns every game and checks each move with the same engine. Reconnect, resign, rematch
+  (sides swap), and a win after the other player is gone for 3 minutes. Games live in memory, so a server restart ends them.
+
+Online needs the server running:
+
+```bash
+cd server && npm install && npm run build && npm start     # port 5480, or PORT=...
+```
+
+In development the app finds it on the same computer. For a release build, host the server behind HTTPS and
+build the app with `EXPO_PUBLIC_ONLINE_URL=wss://your-server`. Without it the online screen says it is not switched on.
+
+Browser test of the bot and online modes: `npm run e2e:serve`, then `node e2e/modes.mjs`.
 
 ## Architecture
 

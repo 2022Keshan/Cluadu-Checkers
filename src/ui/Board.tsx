@@ -42,6 +42,8 @@ export interface BoardProps {
   /** Duration of a piece hop animation, in ms (0 = instant). */
   moveDuration?: number;
   testIDPrefix?: string;
+  /** Draw the board from Ebony's side (Ebony at the bottom). */
+  flipped?: boolean;
 }
 
 /** Deterministic pseudo-random for wood grain. */
@@ -58,11 +60,13 @@ const StaticBoard = memo(function StaticBoard({
   frame,
   theme,
   showCoordinates,
+  flipped,
 }: {
   size: number;
   frame: number;
   theme: BoardTheme;
   showCoordinates: boolean;
+  flipped: boolean;
 }) {
   const cell = (size - frame * 2) / SIZE;
   // Gradient ids must be unique per board: on web, SVG ids are document-global and a board on
@@ -159,7 +163,7 @@ const StaticBoard = memo(function StaticBoard({
                 },
               ]}
             >
-              {COLUMNS[i]}
+              {COLUMNS[flipped ? SIZE - 1 - i : i]}
             </Text>
             <Text
               style={[
@@ -173,7 +177,7 @@ const StaticBoard = memo(function StaticBoard({
                 },
               ]}
             >
-              {i + 1}
+              {flipped ? SIZE - i : i + 1}
             </Text>
           </React.Fragment>
         ))}
@@ -258,13 +262,15 @@ function BoardImpl(props: BoardProps) {
     onSquarePress,
     moveDuration = 0,
     testIDPrefix = 'square',
+    flipped = false,
   } = props;
   const frame = Math.round(size * 0.045);
   const cell = (size - frame * 2) / SIZE;
   const pieceSize = cell * 0.88;
   const origin = (sq: Square) => ({
-    x: frame + (colOf(sq) - 1) * cell,
-    y: frame + (SIZE - rowOf(sq)) * cell,
+    // A half turn keeps dark squares dark, so the static board needs no change.
+    x: frame + (flipped ? SIZE - colOf(sq) : colOf(sq) - 1) * cell,
+    y: frame + (flipped ? rowOf(sq) - 1 : SIZE - rowOf(sq)) * cell,
   });
 
   const pieces: { piece: Piece; sq: Square }[] = [];
@@ -293,7 +299,7 @@ function BoardImpl(props: BoardProps) {
 
   return (
     <View style={{ width: size, height: size }} accessibilityLabel="Game board">
-      <StaticBoard size={size} frame={frame} theme={theme} showCoordinates={showCoordinates} />
+      <StaticBoard size={size} frame={frame} theme={theme} showCoordinates={showCoordinates} flipped={flipped} />
 
       {lastMove.map((sq, i) => overlay(sq, highlight.lastMove, `lm${i}-${sq}`))}
       {path.map((sq, i) => overlay(sq, highlight.path, `p${i}-${sq}`))}

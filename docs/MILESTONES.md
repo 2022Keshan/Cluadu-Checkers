@@ -207,3 +207,10 @@ Screenshots (`docs/screenshots/`): 01-menu, 02-new-game, 03-gameplay-start,
 
 **Not yet done (M8 / device):** test on a physical Android phone through Expo Go; sound; app icon
 and splash artwork (Expo template images are still in `assets/`).
+
+## Game modes (2026-12-12, boss request)
+
+Play the Bot (3 levels), 2 Players, Play Online (room codes, own server in `server/`). Branch `feature/game-modes`.
+138 unit tests, 15/15 original browser checks, 22/22 new browser checks (`e2e/modes.mjs`, two separate browsers).
+Bot strength at 60 ms a move: Medium won 10 of 10 against Easy, Hard won 8 of 8 against Medium.
+Not done: server is not hosted, nothing run on a real Android phone, no matchmaking with strangers.

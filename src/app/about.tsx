@@ -17,8 +17,8 @@ export default function About() {
         compulsory captures, long capture chains and flying kings.
       </Text>
       <Text style={styles.p}>
-        Two players share one device. The game enforces every rule: legal moves, compulsory captures, complete chains,
-        promotion, wins and draws. Undo is unlimited.
+        Play the bot at three levels, share one phone, or play a friend online with a game code. The game enforces every rule: legal moves, compulsory captures, complete chains,
+        promotion, wins and draws. Undo is unlimited when you play on one phone.
       </Text>
       <Text style={styles.p}>
         The rules used here describe one family variant. Regional Dām games differ, and this app does not claim that
